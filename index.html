@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collocations Mastery - Ms Ngoc Hai FTU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --purple: #8854C0;
+            --yellow: #FDCB6E;
+            --mint: #00C9A7;
+            --correct: #00D26A;
+            --wrong: #FF4757;
+            --dark: #2D3436;
+            --card-bg: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Quicksand', 'Nunito', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(45deg, var(--purple), var(--mint), var(--yellow), #E84393);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 60px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Nền họa tiết mèo con, trái cây, ngôi sao lơ lửng loang màu mượt mà */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.18;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><circle cx='20' cy='20' r='5' fill='%23FFF'/><path d='M50 15 L55 25 L45 25 Z' fill='%23FFF'/><text x='70' y='30' font-size='12'>🐱</text><text x='15' y='75' font-size='12'>🍓</text><text x='80' y='80' font-size='12'>⭐</text><path d='M35 45 Q 40 40, 45 45 T 55 45' fill='none' stroke='%23FFF' stroke-width='2'/></svg>");
+        }
+
+        .header-panel {
+            text-align: center;
+            margin: 25px 0 10px 0;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.25);
+            padding: 8px 30px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-panel h2 {
+            margin: 0;
+            font-size: 15px;
+            color: #FFFFFF;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 900;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .main-container {
+            width: 92%;
+            max-width: 820px;
+            z-index: 2;
+        }
+
+        .section-title {
+            text-align: center;
+            color: #FFFFFF;
+            font-size: 25px;
+            font-weight: 900;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .quiz-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 35px;
+            box-shadow: 0 12px 0 rgba(0,0,0,0.15);
+            border: 4px solid var(--dark);
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .question-number {
+            position: absolute;
+            top: -18px;
+            left: 20px;
+            background: var(--purple);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 14px;
+            box-shadow: 0 4px 0 #5b328c;
+        }
+
+        .question-text {
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--dark);
+            margin-top: 10px;
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media(min-width: 600px) {
+            .options-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-button {
+            background: #FFFFFF;
+            border: 3px solid var(--dark);
+            border-radius: 18px;
+            padding: 16px 20px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--dark);
+            box-shadow: 0 6px 0 var(--dark);
+            transition: all 0.1s ease;
+            text-align: left;
+            position: relative;
+            top: 0;
+        }
+
+        .option-button:hover:not(.disabled) {
+            transform: scale(1.025);
+            background: #FFF9E6;
+        }
+
+        .option-button:active:not(.disabled) {
+            top: 4px;
+            box-shadow: 0 2px 0 var(--dark);
+        }
+
+        .option-button.correct {
+            background-color: var(--correct) !important;
+            color: white !important;
+            box-shadow: 0 6px 0 #00A352 !important;
+            border-color: var(--dark) !important;
+        }
+
+        .option-button.wrong {
+            background-color: var(--wrong) !important;
+            color: white !important;
+            box-shadow: 0 6px 0 #CC3240 !important;
+            border-color: var(--dark) !important;
+        }
+
+        .option-button.disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .explanation-container {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #FFFDE7;
+            border: 3px solid var(--dark);
+            border-radius: 18px;
+            box-shadow: inset 0 4px 0 rgba(0,0,0,0.05);
+            display: none;
+            animation: expandSlow 0.3s ease-out forwards;
+        }
+
+        @keyframes expandSlow {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .exp-title {
+            font-weight: 900;
+            font-size: 15px;
+            color: #D35400;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .exp-step {
+            margin-bottom: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .exp-step strong {
+            color: var(--purple);
+            font-weight: 700;
+        }
+
+        .shake-animation {
+            animation: shakeEffect 0.4s ease-in-out;
+        }
+
+        @keyframes shakeEffect {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .submit-bar {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .big-submit-btn {
+            background-color: #FF7675;
+            color: white;
+            border: 4px solid var(--dark);
+            border-radius: 50px;
+            padding: 18px 50px;
+            font-size: 22px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 10px 0 var(--dark);
+            position: relative;
+            top: 0;
+            transition: all 0.1s;
+        }
+
+        .big-submit-btn:hover {
+            transform: scale(1.05);
+            background-color: #ff5e5d;
+        }
+
+        .big-submit-btn:active {
+            top: 6px;
+            box-shadow: 0 4px 0 var(--dark);
+        }
+
+        .custom-popup-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 3000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .custom-popup-box {
+            background: #FFFFFF;
+            border: 4px solid var(--dark);
+            border-radius: 28px;
+            padding: 35px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 15px 0 rgba(0,0,0,0.2);
+            animation: popUpAnim 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .popup-score {
+            font-size: 50px;
+            font-weight: 900;
+            color: #8854C0;
+            margin: 15px 0;
+        }
+
+        .popup-comment {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .popup-close-btn {
+            background: var(--mint);
+            color: white;
+            border: 3px solid var(--dark);
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 900;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--dark);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-panel">
+        <h2>Giáo viên tạo: Ms Ngoc Hai FTU</h2>
+    </div>
+
+    <div class="main-container">
+        <h1 class="section-title">🚀 COLLOCATIONS MASTERY CHALLENGE 🎯</h1>
+        <div id="quiz-area-container"></div>
+
+        <div class="submit-bar">
+            <button class="big-submit-btn" onclick="submitExam()">NỘP BÀI THI 🎉</button>
+        </div>
+    </div>
+
+    <div class="custom-popup-overlay" id="result-popup">
+        <div class="custom-popup-box">
+            <h2 style="margin-top:0; font-weight:900; color:var(--dark);">BÀI THI HOÀN THÀNH!</h2>
+            <div class="popup-score" id="popup-score-text">0/15</div>
+            <div class="popup-comment" id="popup-comment-text">Lời nhận xét động viên ở đây!</div>
+            <button class="popup-close-btn" onclick="closePopup()">XEM LẠI BÀI LÀM 📝</button>
+        </div>
+    </div>
+
+    <script>
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            try {
+                if (type === 'correct') {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain); gain.connect(audioContext.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                    osc.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                    osc.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                    osc.start(); osc.stop(audioContext.currentTime + 0.4);
+                } else {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain); gain.connect(audioContext.destination);
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, audioContext.currentTime);
+                    osc.frequency.setValueAtTime(120, audioContext.currentTime + 0.15);
+                    osc.frequency.setValueAtTime(90, audioContext.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                    osc.start(); osc.stop(audioContext.currentTime + 0.4);
+                }
+            } catch (e) { console.log("Audio contextual failure"); }
+        }
+
+        const questionsData = [
+            {
+                id: 1,
+                q: "After hours of intense negotiations, they finally managed to ________ a link between the two corporate scandals.",
+                options: ["form", "establish", "put", "take"], correct: "establish",
+                explain: {
+                    trans: "Sau nhiều giờ đàm phán gay gắt, cuối cùng họ đã thành công trong việc thiết lập một mối liên hệ giữa hai vụ bê bối của tập đoàn.",
+                    opts: ["A. form (v): hình thành, tạo thành.", "B. establish (v): thiết lập, xác minh (mối liên hệ).", "C. put (v): đặt, để.", "D. take (v): lấy, mang đi."],
+                    why: "Cấu trúc kết hợp từ cố định (Collocation) phổ biến trong văn phong báo chí và học thuật: 'establish a link/connection between A and B' nghĩa là xác minh hoặc thiết lập mối liên hệ giữa hai sự việc.",
+                    wrong: "Động từ 'form' thường dùng với 'form an impression/relationship' chứ không dùng để chứng minh mối liên kết mang tính pháp lý giữa các vụ bê bối; C và D sai collocations hoàn toàn."
+                }
+            },
+            {
+                id: 2,
+                q: "The old mansion, which ________ back to the early 18th century, is rumored to be haunted.",
+                options: ["forms", "keeps", "dates", "sets"], correct: "dates",
+                explain: {
+                    trans: "Dinh thự cũ, nơi có niên đại từ đầu thế kỷ 18, được đồn đại là bị ma ám.",
+                    opts: ["A. forms (v): hình thành.", "B. keeps (v): giữ.", "C. dates (v): có niên đại lùi về (dates back to).", "D. sets (v): đặt lịch, thiết lập."],
+                    why: "Cụm cụm từ cố định đặc tả nguồn gốc lịch sử thời gian của một công trình, cổ vật cổ kính: 'date back to + thời điểm lịch sử' (có niên đại từ lúc nào).",
+                    wrong: "Các động từ A, B, D không đi kèm cấu trúc giới từ 'back to' để thể hiện ý nghĩa dòng niên đại thời gian."
+                }
+            },
+            {
+                id: 3,
+                q: "I know you're tired, but you need to ________ up to reality; the company is on the verge of bankruptcy.",
+                options: ["face", "escape", "change", "assume"], correct: "face",
+                explain: {
+                    trans: "Tôi biết bạn đang mệt mỏi, nhưng bạn cần phải đối mặt với thực tế; công ty đang trên bờ vực phá sản rồi.",
+                    opts: ["A. face (v): đối mặt (face up to).", "B. escape (v): trốn thoát.", "C. change (v): thay đổi.", "D. assume (v): thừa nhận, giả định."],
+                    why: "Cụm cụm từ cố định (Phrasal Verb) mang ý nghĩa chấp nhận đối đầu, nhìn thẳng vào một thực trạng khó khăn: 'face up to reality' (dũng cảm đối mặt với thực tế).",
+                    wrong: "Động từ escape đi với giới từ 'from'; change và assume không kết hợp với cấu trúc cụm từ giới từ 'up to' trong ngữ cảnh này."
+                }
+            },
+            {
+                id: 4,
+                q: "He threw his entire ________ into the project, only to see it cancelled at the last minute.",
+                options: ["source", "energy", "purpose", "process"], correct: "energy",
+                explain: {
+                    trans: "Anh ấy đã dồn toàn bộ tâm huyết và sức lực của mình vào dự án, chỉ để chứng kiến nó bị hủy bỏ vào phút chót.",
+                    opts: ["A. source (n): nguồn gốc.", "B. energy (n): năng lượng, sức lực, tâm huyết.", "C. purpose (n): mục đích.", "D. process (n): quá trình."],
+                    why: "Cấu trúc thành ngữ chỉ hành động cống hiến hết mình, dồn mọi tâm sức vào một công việc: 'throw one's energy into something/doing something'.",
+                    wrong: "Các danh từ nguồn gốc, mục đích hay quy trình đều lệch hoàn toàn bản chất collocations kết hợp với động từ mạnh 'throw'."
+                }
+            },
+            {
+                id: 5,
+                q: "It’s ________ good trying to convince him to change his mind; he’s as stubborn as a mule.",
+                options: ["not", "no", "without", "any"], correct: "no",
+                explain: {
+                    trans: "Thật vô ích khi cố gắng thuyết phục anh ta thay đổi ý định; anh ta bướng bỉnh như một con lừa vậy.",
+                    opts: ["A. not: không (không đi trực tiếp đứng trước danh từ dùng kiểu này).", "B. no: không (it's no good + V-ing = vô ích khi làm gì).", "C. without (prep): mà không có.", "D. any: bất kỳ."],
+                    why: "Áp dụng cấu trúc thành ngữ cố định chỉ sự vô ích, không đem lại kết quả: 'It is no good + V-ing' (Thật vô ích khi làm việc gì đó).",
+                    wrong: "Học sinh thường bị bẫy dịch nghĩa chọn từ phủ định 'not', tuy nhiên quy tắc bất biến bắt buộc phải dùng tính từ phủ định 'no'."
+                }
+            },
+            {
+                id: 6,
+                q: "The dynamic duo worked ________ the clock to ensure the software patch was deployed before the deadline.",
+                options: ["against", "around", "clockwise", "behind"], correct: "around",
+                explain: {
+                    trans: "Cặp đôi năng động đã làm việc suốt ngày đêm để đảm bảo bản vá phần mềm được triển khai trước hạn chót.",
+                    opts: ["A. against (prep): chống lại (race against the clock = chạy đua với thời gian).", "B. around (prep): xung quanh (work around the clock = làm việc liên tục suốt ngày đêm).", "C. clockwise (adv): theo chiều kim đồng hồ.", "D. behind (prep): chậm trễ phía sau."],
+                    why: "Thành ngữ chỉ hành động làm việc liên tục không nghỉ suốt 24 giờ một ngày để đối phó công việc khẩn cấp: 'work around the clock'.",
+                    wrong: "Nếu dùng 'against' thì động từ đi trước phải là 'race' hoặc 'fight' (chạy đua/chiến đấu với thời gian), còn đi với động từ hành vi bền bỉ 'work' bắt buộc chọn 'around'."
+                }
+            },
+            {
+                id: 7,
+                q: "Having a master's degree might give you an edge, but it doesn't automatically ________ you access to the executive board.",
+                options: ["gain", "provide", "satisfy", "take"], correct: "provide",
+                explain: {
+                    trans: "Có bằng thạc sĩ có thể mang lại cho bạn một lợi thế, nhưng nó không tự động cung cấp cho bạn quyền tiếp cận vào ban điều hành.",
+                    opts: ["A. gain (v): đạt được, thu về (gain access to = tự mình có được quyền tiếp cận).", "B. provide (v): cung cấp (provide someone access to = cấp quyền tiếp cận cho ai).", "C. satisfy (v): thỏa mãn.", "D. take (v): cầm, nắm."],
+                    why: "Căn cứ vào cấu trúc ngữ pháp có tân ngữ chỉ người 'you' đứng ngay sau chỗ trống, ta dùng collocations hệ điều hành: 'provide someone access to something' (cấp quyền cho ai tiếp cận cái gì).",
+                    wrong: "Nếu dùng động từ 'gain' thì cấu trúc câu sẽ là 'gain access to something' chứ không có tân ngữ chỉ người 'you' chen ở giữa (loại A)."
+                }
+            },
+            {
+                id: 8,
+                q: "The temporary CEO was brought in to ________ the place of Mr. Davis, who is currently on medical leave.",
+                options: ["change", "swap", "take", "put"], correct: "take",
+                explain: {
+                    trans: "Vị Giám đốc điều hành tạm thời đã được đưa về để thế chỗ cho ông Davis, người hiện đang nghỉ phép vì lý do y tế.",
+                    opts: ["A. change (v): thay đổi.", "B. swap (v): đổi chác, tráo đổi.", "C. take (v): thế chỗ, tiếp quản (take the place of).", "D. put (v): đặt, để."],
+                    why: "Cụm cụm từ cố định (collocation) đồng nghĩa với động từ 'replace': 'take the place of someone' nghĩa là thay thế, tiếp quản vị trí chỗ đứng của một ai đó.",
+                    wrong: "Các động từ khác không tạo thành cấu trúc nhóm từ mang nét nghĩa thay thế nhân sự trong văn phong quản trị."
+                }
+            },
+            {
+                id: 9,
+                q: "Over the years, the small family business has ________ a radical change, transforming into a tech giant.",
+                options: ["broken", "made", "undergone", "assumed"], correct: "undergone",
+                explain: {
+                    trans: "Qua nhiều năm, doanh nghiệp gia đình nhỏ này đã trải qua một sự thay đổi triệt để, biến mình thành một gã khổng lồ công nghệ.",
+                    opts: ["A. broken (v): đập vỡ.", "B. made (v): tạo ra.", "C. undergone (v): trải qua, chịu đựng (undergo a change).", "D. assumed (v): giả định, gánh vác."],
+                    why: "Cụm từ ghép collocations học thuật bắt buộc chỉ việc chủ thể hứng chịu, đi xuyên qua trải nghiệm biến động cấu trúc: 'undergo a change/transformation'.",
+                    wrong: "Động từ 'make' đi với 'make a change' nhưng không đi với cấu trúc có tính chất chuyển biến chiều sâu lịch sử như 'undergo a radical change'."
+                }
+            },
+            {
+                id: 10,
+                q: "Her latest novel is a welcome ________ from her usual grim, dystopian style.",
+                options: ["break", "change", "form", "process"], correct: "break",
+                explain: {
+                    trans: "Cuốn tiểu thuyết mới nhất của cô ấy là một sự đoạn tuyệt/thay đổi đáng hoan nghênh khỏi phong cách ảm đạm, phản địa đàng thường thấy của mình.",
+                    opts: ["A. break (n): sự bứt phá khỏi nếp cũ, sự đoạn tuyệt (a welcome break from).", "B. change (n): sự thay đổi.", "C. form (n): hình thức.", "D. process (n): quy trình."],
+                    why: "Cụm thành ngữ cố định ca ngợi một sự đổi mới, rũ bỏ hoàn toàn phong cách cũ nhàm chán lỗi mòn để mang lại làn gió mới: 'a welcome break from something'.",
+                    wrong: "Học sinh rất dễ chọn từ 'change', tuy nhiên collocations đi liền mảng cấu trúc giới từ 'from' chỉ hành vi bứt phá nếp cũ bắt buộc chọn danh từ 'break'."
+                }
+            },
+            {
+                id: 11,
+                q: "The demand ________ eco-friendly products has skyrocketed since the new environmental law was passed.",
+                options: ["from", "on", "for", "of"], correct: "for",
+                explain: {
+                    trans: "Nhu cầu đối với các sản phẩm thân thiện với môi trường đã tăng vọt kể từ khi đạo luật môi trường mới được thông qua.",
+                    opts: ["A. from (prep): từ.", "B. on (prep): trên.", "C. for (prep): dành cho (demand for).", "D. of (prep): của."],
+                    why: "Cấu trúc giới từ đi kèm cố định mang tính thị trường với danh từ 'demand': 'demand for something' (nhu cầu tiêu thụ đối với cái gì).",
+                    wrong: "Các giới từ A, B, D sai phạm quy tắc kết hợp collocations cố định của từ 'demand'."
+                }
+            },
+            {
+                id: 12,
+                q: "To this ________, no one has been able to decipher the cryptic message left by the anonymous hacker.",
+                options: ["date", "reality", "purpose", "process"], correct: "date",
+                explain: {
+                    trans: "Tính đến thời điểm hiện tại, vẫn chưa một ai có thể giải mã được thông điệp bí ẩn do tên hacker ẩn danh để lại.",
+                    opts: ["A. date (n): ngày tháng (to date = cho đến nay).", "B. reality (n): thực tế.", "C. purpose (n): mục đích.", "D. process (n): quá trình."],
+                    why: "Cụm giới từ cố định mang ý nghĩa tương đương trạng từ 'so far / up to now' (cho đến ngày hôm nay, tính đến nay): 'to date'.",
+                    wrong: "Các danh từ thực tế, mục đích, quy trình khi đi với giới từ 'to' không tạo ra ý nghĩa mốc trạng từ thời gian như đề bài đòi hỏi."
+                }
+            },
+            {
+                id: 13,
+                q: "Don't let his smooth talking lead you ________ thinking this is a risk-free investment.",
+                options: ["down", "into", "through", "to"], correct: "into",
+                explain: {
+                    trans: "Đừng để những lời nói ngọt ngào của anh ta dẫn dụ bạn tin rằng đây là một khoản đầu tư không có rủi ro.",
+                    opts: ["A. down (prep): xuống dưới.", "B. into (prep): vào trong (lead someone into V-ing = dẫn dụ ai sa vào việc gì).", "C. through (prep): xuyên qua.", "D. to (prep): tới (lead to + N = dẫn đến kết quả)."],
+                    why: "Cấu trúc phrasal verb đi kèm danh động từ V-ing phía sau chỉ hành vi lừa gạt, dẫn dụ ai đó rơi vào trạng thái lầm tưởng hoặc làm việc sai lầm: 'lead someone into doing something'.",
+                    wrong: "Cấu trúc 'lead to' chỉ đi trực tiếp với một cụm danh từ kết quả, không dùng cấu trúc 'lead you to V-ing' (loại D)."
+                }
+            },
+            {
+                id: 14,
+                q: "The police used a process of ________ to narrow down the list of suspects to just two individuals.",
+                options: ["elimination", "reality", "change", "form"], correct: "elimination",
+                explain: {
+                    trans: "Cảnh sát đã sử dụng phương pháp loại trừ để thu hẹp danh sách nghi phạm xuống chỉ còn hai cá nhân.",
+                    opts: ["A. elimination (n): sự loại bỏ, sự loại trừ.", "B. reality (n): thực tế.", "C. change (n): sự thay đổi.", "D. form (n): hình thức."],
+                    why: "Thuật ngữ ghép cố định đặc tả phương pháp tư duy suy luận loại bỏ các phương án sai để tìm ra chân lý: 'a process of elimination' (phương pháp loại trừ).",
+                    wrong: "Quy trình thực tế, quy trình thay đổi hay quy trình hình thức đều hoàn toàn tối nghĩa lệch ngữ cảnh điều tra nghi phạm của cảnh sát."
+                }
+            },
+            {
+                id: 15,
+                q: "It was very ________ of you to help the stranded tourists find their hotel in the middle of the night.",
+                options: ["purpose", "form", "good", "use"], correct: "good",
+                explain: {
+                    trans: "Bạn thật tốt bụng khi đã giúp đỡ những người khách du lịch bị mắc kẹt tìm thấy khách sạn của họ vào giữa đêm.",
+                    opts: ["A. purpose (n): mục đích.", "B. form (n): hình thức.", "C. good (adj): tốt bụng, tử tế (good of someone to do something).", "D. use (n): sự sử dụng."],
+                    why: "Cấu trúc ngữ pháp khen ngợi tính cách nghĩa hiệp, tử tế của chủ thể thực hiện hành động: 'It is/was + adj (chỉ đức tính) + of + someone + to-V'. Do đó chọn tính từ 'good'.",
+                    wrong: "Các phương án A, B, D là danh từ nên hoàn toàn sai quy tắc từ loại đứng sau hệ từ liên kết 'was very'."
+                }
+            }
+        ];
+
+        function shuffleOptions(array) {
+            let current = [...array];
+            for (let i = current.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [current[i], current[j]] = [current[j], current[i]];
+            }
+            return current;
+        }
+
+        let answeredCount = 0;
+        let correctAnswersCount = 0;
+        let isSelectedState = new Array(questionsData.length).fill(false);
+
+        function buildQuizInterface() {
+            const container = document.getElementById('quiz-area-container');
+            container.innerHTML = "";
+
+            questionsData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'quiz-card';
+                card.id = `q-card-${index}`;
+
+                let shuffled = shuffleOptions(item.options);
+
+                let optionsMarkup = shuffled.map(opt => `
+                    <button class="option-button" onclick="verifyChoice(${index}, '${opt}', this)">
+                        ${opt}
+                    </button>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="question-number">Câu hỏi ${index + 1}</div>
+                    <div class="question-text">${item.q}</div>
+                    <div class="options-container">${optionsMarkup}</div>
+                    
+                    <div class="explanation-container" id="exp-${index}">
+                        <div class="exp-title">💡 PHÂN TÍCH BẢN CHẤT CHI TIẾT TỪ MS NGOC HAI FTU:</div>
+                        <div class="exp-step"><strong>Bước 1 (Dịch câu):</strong> "${item.explain.trans}"</div>
+                        <div class="exp-step"><strong>Bước 2 (Giải nghĩa các lựa chọn):</strong><br>${item.explain.opts.join('<br>')}</div>
+                        <div class="exp-step"><strong>Bước 3 (Vì sao ĐÚNG):</strong> ${item.explain.why}</div>
+                        <div class="exp-step"><strong>Bước 4 (Vì sao các câu khác SAI):</strong> ${item.explain.wrong}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        window.verifyChoice = function(qIdx, selectedText, btnElement) {
+            if (isSelectedState[qIdx]) return;
+            isSelectedState[qIdx] = true;
+            answeredCount++;
+
+            const card = document.getElementById(`q-card-${qIdx}`);
+            const explanationPanel = document.getElementById(`exp-${qIdx}`);
+            const siblingButtons = card.querySelectorAll('.option-button');
+
+            siblingButtons.forEach(btn => btn.classList.add('disabled'));
+            explanationPanel.style.display = "block";
+
+            const correctText = questionsData[qIdx].correct;
+
+            if (selectedText.trim() === correctText.trim()) {
+                btnElement.classList.add('correct');
+                correctAnswersCount++;
+                playSound('correct');
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#8854C0', '#FDCB6E', '#00C9A7', '#FF7675']
+                });
+            } else {
+                btnElement.classList.add('wrong');
+                card.classList.add('shake-animation');
+                playSound('wrong');
+
+                siblingButtons.forEach(btn => {
+                    if (btn.innerText.trim() === correctText.trim()) {
+                        btn.classList.add('correct');
+                    }
+                });
+
+                setTimeout(() => {
+                    card.classList.remove('shake-animation');
+                }, 400);
+            }
+        }
+
+        window.submitExam = function() {
+            if (answeredCount < questionsData.length) {
+                if (!confirm("Các em ơi, học sinh chưa hoàn thành hết tất cả 15 câu hỏi trắc nghiệm đâu nè. Vẫn muốn nộp bài chứ?")) return;
+            }
+
+            const modalOverlay = document.getElementById('result-popup');
+            const scoreText = document.getElementById('popup-score-text');
+            const commentText = document.getElementById('popup-comment-text');
+
+            scoreText.innerText = `${correctAnswersCount}/${questionsData.length}`;
+            modalOverlay.style.display = "flex";
+
+            const percent = (correctAnswersCount / questionsData.length) * 100;
+            if (percent === 100) {
+                commentText.innerText = "Tuyệt đối xuất sắc! Em quả thực là thiên tài ngôn ngữ của lớp Ms Ngọc Hải FTU! 👑🥇✨";
+            } else if (percent >= 80) {
+                commentText = "Làm bài rất giỏi! Vốn cụm từ cố định collocations hệ B2 của em cực kỳ vững chắc rồi đấy! 🌟🎉";
+            } else if (percent >= 50) {
+                commentText = "Khá tốt nè! Em hãy đọc thật kỹ lại phần nội dung giải thích 4 bước cô viết để khắc phục lỗ hổng nhé! 💪📚";
+            } else {
+                commentText = "Đừng nản lòng em nhé! Cụm từ cố định cần tích lũy qua thời gian. Hãy thử sức lại lần nữa nha! Cô luôn tin em! 💖⭐";
+            }
+        }
+
+        window.closePopup = function() {
+            document.getElementById('result-popup').style.display = "none";
+        }
+
+        buildQuizInterface();
+    </script>
+</body>
+</html>
